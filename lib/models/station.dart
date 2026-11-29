@@ -61,16 +61,18 @@ class Station {
 
   String localizedName(String locale) {
     // Try model fields first, then bundled station names (zh-TW → zh).
-    switch (locale == 'zh-TW' ? 'zh' : locale) {
+    switch (locale) {
       case 'en':
       case 'fr': // French uses English station names
         return nameEn ?? StationLocalizer.getLocalizedName(id, 'en') ?? name;
       case 'ko':
         return nameKo ?? StationLocalizer.getLocalizedName(id, 'ko') ?? name;
+      case 'zh-TW':
+        return StationLocalizer.getLocalizedName(id, 'zh-TW') ?? nameZh ?? name;
       case 'zh':
         return nameZh ?? StationLocalizer.getLocalizedName(id, 'zh') ?? name;
       case 'ja':
-        return name;
+        return StationLocalizer.getLocalizedName(id, 'ja') ?? name;
       default:
         return nameEn ?? name;
     }

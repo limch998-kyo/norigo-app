@@ -1,3 +1,4 @@
+import '../utils/stay_dates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -183,7 +184,7 @@ class _BasketSheet extends ConsumerWidget {
                         // Set defaults: budget + dates
                         final isKorea = items.any((i) => ['seoul', 'busan'].contains(i.region));
                         stayNotifier.setBudget(isKorea ? '25000-35000' : '10000-30000');
-                        final checkIn = DateTime.now().add(const Duration(days: 30));
+                        final checkIn = defaultStayCheckIn();
                         final checkOut = checkIn.add(const Duration(days: 3));
                         stayNotifier.setDates(
                           checkIn.toIso8601String().substring(0, 10),

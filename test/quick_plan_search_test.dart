@@ -21,7 +21,7 @@ class _StubApiClient extends ApiClient {
     required List<Landmark> landmarks,
     required String region,
     String mode = 'centroid',
-    String stayStyle = 'auto',
+    String stayStyle = 'single',
     String? maxBudget,
     String? checkIn,
     String? checkOut,

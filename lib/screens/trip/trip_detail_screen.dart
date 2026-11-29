@@ -1,3 +1,5 @@
+import '../../widgets/norigo_map.dart';
+import '../../utils/stay_dates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -190,7 +192,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
 
   Future<void> _showDatePicker(BuildContext context, WidgetRef ref, Trip trip, String locale) async {
     final now = DateTime.now();
-    final fallbackRange = DateTimeRange(start: now.add(const Duration(days: 30)), end: now.add(const Duration(days: 33)));
+    final fallbackRange = DateTimeRange(start: defaultStayCheckIn(now), end: defaultStayCheckIn(now).add(const Duration(days: 3)));
     final parsedStart = trip.checkIn != null ? DateTime.tryParse(trip.checkIn!) : null;
     final parsedEnd = trip.checkOut != null ? DateTime.tryParse(trip.checkOut!) : null;
     final initialRange = (parsedStart != null && parsedEnd != null)
@@ -285,7 +287,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 height: topArea != null ? 220 : 180,
                 child: topArea != null
                   ? StayInlineMap(area: topArea, landmarks: stayLandmarks, locale: locale, interactive: true)
-                  : FlutterMap(
+                  : NorigoMap(
                       options: MapOptions(
                         initialCenter: items.isEmpty ? const LatLng(35.68, 139.76) : LatLng(
                           items.fold(0.0, (sum, i) => sum + i.lat) / items.length,
@@ -295,7 +297,6 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                         interactionOptions: const InteractionOptions(flags: InteractiveFlag.all),
                       ),
                       children: [
-                        TileLayer(urlTemplate: 'https://basemaps.cartocdn.com/rastertiles/voyager_labels_under/{z}/{x}/{y}@2x.png', userAgentPackageName: 'app.norigo'),
                         MarkerLayer(markers: items.asMap().entries.map((e) {
                           final i = e.key;
                           final item = e.value;
@@ -515,7 +516,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                   if (trip.checkIn != null && trip.checkOut != null) {
                     stayNotifier.setDates(trip.checkIn!, trip.checkOut!);
                   } else {
-                    final checkIn = DateTime.now().add(const Duration(days: 30));
+                    final checkIn = defaultStayCheckIn();
                     stayNotifier.setDates(checkIn.toIso8601String().substring(0, 10),
                       checkIn.add(const Duration(days: 3)).toIso8601String().substring(0, 10));
                   }

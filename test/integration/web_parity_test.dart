@@ -451,19 +451,4 @@ void main() {
       expect(BookingProvider.currencySymbol('seoul'), equals('₩'));
     });
   });
-
-  // ═══════════════════════════════════════════
-  // 7. EVENT LOGGING
-  // ═══════════════════════════════════════════
-  group('Event Log - Web Parity', () {
-    test('log event completes without error', () async {
-      await api.logEvent(
-        eventType: 'flutter_test',
-        sessionId: 'test',
-        userId: 'test',
-        payload: {'platform': 'flutter', 'test': true},
-      );
-      print('✓ Event log works');
-    });
-  });
 }

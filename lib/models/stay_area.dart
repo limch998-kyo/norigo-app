@@ -2,17 +2,32 @@ import 'station.dart';
 import 'hotel.dart';
 import 'meetup_result.dart';
 
+class LandmarkAccessInfo {
+  final String mode;
+  final int minutes;
+  final String? description;
+  final bool estimated;
+
+  LandmarkAccessInfo.fromJson(Map<String, dynamic> json)
+      : mode = json['mode'] as String,
+        minutes = json['minutes'] as int,
+        description = json['description'] as String?,
+        estimated = json['estimated'] == true;
+}
+
 class LandmarkDistance {
   final String landmarkName;
   final int estimatedMinutes;
   final double distanceKm;
   final List<RouteSegment> route;
+  final LandmarkAccessInfo? accessInfo;
 
   const LandmarkDistance({
     required this.landmarkName,
     required this.estimatedMinutes,
     required this.distanceKm,
     this.route = const [],
+    this.accessInfo,
   });
 
   factory LandmarkDistance.fromJson(Map<String, dynamic> json) {
@@ -20,6 +35,9 @@ class LandmarkDistance {
       landmarkName: json['name'] as String? ?? json['landmarkName'] as String? ?? '',
       estimatedMinutes: json['estimatedMinutes'] as int? ?? 0,
       distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 0,
+      accessInfo: json['accessInfo'] is Map<String, dynamic>
+          ? LandmarkAccessInfo.fromJson(json['accessInfo'] as Map<String, dynamic>)
+          : null,
       route: (json['route'] as List<dynamic>?)
               ?.map((e) => RouteSegment.fromJson(e as Map<String, dynamic>))
               .toList() ??
@@ -51,6 +69,7 @@ class StayArea {
   final double hotelScore;
   final double finalScore;
   final List<Hotel> hotels;
+  final int? hotelCount;
   final String? areaDescription;
   final List<ReachableDestination> reachableDestinations;
   final List<String> areaTags;
@@ -65,6 +84,7 @@ class StayArea {
     required this.hotelScore,
     required this.finalScore,
     required this.hotels,
+    this.hotelCount,
     this.areaDescription,
     this.reachableDestinations = const [],
     this.areaTags = const [],
@@ -83,6 +103,7 @@ class StayArea {
       travelScore: (json['travelScore'] as num?)?.toDouble() ?? 0,
       hotelScore: (json['hotelScore'] as num?)?.toDouble() ?? 0,
       finalScore: (json['finalScore'] as num?)?.toDouble() ?? 0,
+      hotelCount: json['hotelCount'] as int?,
       hotels: (json['hotels'] as List<dynamic>?)
               ?.map((e) => Hotel.fromJson(e as Map<String, dynamic>))
               .toList() ??

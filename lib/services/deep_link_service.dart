@@ -77,9 +77,7 @@ class DeepLinkService {
       final res = await _dio.get('/s/$id');
       final location = res.headers.value('location');
       if (location == null || location.isEmpty) return null;
-      final resolvedUri = Uri.parse(location).hasScheme
-          ? Uri.parse(location)
-          : Uri.parse('${AppConstants.apiBaseUrl}$location');
+      final resolvedUri = res.realUri.resolve(location);
       return parseNorigoUri(resolvedUri);
     } catch (e) {
       debugPrint('DeepLinkService: short link resolve failed for $id: $e');

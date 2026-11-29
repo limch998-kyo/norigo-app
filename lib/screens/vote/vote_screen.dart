@@ -1,3 +1,4 @@
+import '../../widgets/hotpepper_credit.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -400,8 +401,9 @@ class _VoteScreenState extends ConsumerState<VoteScreen> {
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: sorted.length,
+              itemCount: sorted.isEmpty ? 0 : sorted.length + 1,
               itemBuilder: (context, index) {
+                if (index == sorted.length) return const HotPepperCredit();
                 final venue = sorted[index];
                 final venueId = venue['id']?.toString() ?? '';
                 final name = venue['name'] as String? ?? '';

@@ -22,6 +22,8 @@ class StationLocalizer {
     if (_names == null) return null;
     final entry = _names![stationId];
     if (entry == null) return null;
+    if (locale == 'fr') return entry['en'] as String?;
+    if (locale == 'zh-TW') return (entry['zh-TW'] ?? entry['zh']) as String?;
     return entry[locale] as String?;
   }
 

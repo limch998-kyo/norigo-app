@@ -1,3 +1,5 @@
+import '../../widgets/hotpepper_credit.dart';
+import '../../widgets/norigo_map.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -552,7 +554,7 @@ class _StationCard extends StatelessWidget {
                     height: 160,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: FlutterMap(
+                      child: NorigoMap(
                         options: MapOptions(
                           initialCenter: mapCenter,
                           initialZoom: autoZoom,
@@ -563,11 +565,6 @@ class _StationCard extends StatelessWidget {
                           ),
                         ),
                         children: [
-                          TileLayer(
-                            urlTemplate:
-                                'https://basemaps.cartocdn.com/rastertiles/voyager_labels_under/{z}/{x}/{y}@2x.png',
-                            userAgentPackageName: 'app.norigo',
-                          ),
                           // Route polylines from participants to recommended station
                           PolylineLayer(
                             polylines: [
@@ -875,7 +872,7 @@ class _StationCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 // ja → HotPepper cards, non-ja → Tabelog link only
-                if (locale == 'ja')
+                if (locale == 'ja') ...[
                   ...rec.venues
                       .take(5)
                       .toList()
@@ -890,8 +887,9 @@ class _StationCard extends StatelessWidget {
                           onOpen: (venue) =>
                               onVenueOutbound?.call('hotpepper', venue, rec),
                         ),
-                      )
-                else ...[
+                      ),
+                  const HotPepperCredit(),
+                ] else ...[
                   // Google Maps restaurant search (matching web app)
                   SizedBox(
                     width: double.infinity,
@@ -1586,14 +1584,9 @@ class _MeetupMapView extends StatelessWidget {
           allPoints.length,
     );
 
-    return FlutterMap(
+    return NorigoMap(
       options: MapOptions(initialCenter: center, initialZoom: 12),
       children: [
-        TileLayer(
-          urlTemplate:
-              'https://basemaps.cartocdn.com/rastertiles/voyager_labels_under/{z}/{x}/{y}@2x.png',
-          userAgentPackageName: 'app.norigo',
-        ),
         MarkerLayer(
           markers: [
             // Participant markers (blue)

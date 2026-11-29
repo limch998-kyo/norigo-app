@@ -1,3 +1,4 @@
+import 'norigo_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -66,10 +67,9 @@ class StayInlineMap extends StatelessWidget {
         ? InteractiveFlag.pinchZoom | InteractiveFlag.drag
         : InteractiveFlag.none;
 
-    return FlutterMap(
+    return NorigoMap(
       options: MapOptions(initialCenter: center, initialZoom: zoom, interactionOptions: InteractionOptions(flags: flags)),
       children: [
-        TileLayer(urlTemplate: 'https://basemaps.cartocdn.com/rastertiles/voyager_labels_under/{z}/{x}/{y}@2x.png', userAgentPackageName: 'app.norigo'),
         PolylineLayer(polylines: polylines),
         MarkerLayer(markers: [
           ...landmarks.asMap().entries.map((e) {
