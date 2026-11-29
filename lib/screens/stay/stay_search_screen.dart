@@ -1,3 +1,4 @@
+import '../../utils/stay_dates.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,8 +23,6 @@ class StaySearchScreen extends ConsumerStatefulWidget {
 }
 
 class _StaySearchScreenState extends ConsumerState<StaySearchScreen> {
-  String _stayStyle = 'auto'; // auto = let API decide
-
   @override
   void initState() {
     super.initState();
@@ -31,14 +30,6 @@ class _StaySearchScreenState extends ConsumerState<StaySearchScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final notifier = ref.read(staySearchProvider.notifier);
       final state = ref.read(staySearchProvider);
-      if (state.checkIn == null) {
-        // Default: +7 days check-in, +2 nights (matching web's defaultDates)
-        final checkIn = DateTime.now().add(const Duration(days: 30));
-        notifier.setDates(
-          checkIn.toIso8601String().substring(0, 10),
-          checkIn.add(const Duration(days: 3)).toIso8601String().substring(0, 10),
-        );
-      }
       if (state.maxBudget == null) {
         notifier.setBudget('10000-30000');
       }
@@ -47,7 +38,7 @@ class _StaySearchScreenState extends ConsumerState<StaySearchScreen> {
 
   DateTime get _checkIn {
     final ci = ref.read(staySearchProvider).checkIn;
-    return ci != null ? DateTime.parse(ci) : DateTime.now().add(const Duration(days: 30));
+    return ci != null ? DateTime.parse(ci) : defaultStayCheckIn();
   }
 
   DateTime get _checkOut {
@@ -231,8 +222,8 @@ class _StaySearchScreenState extends ConsumerState<StaySearchScreen> {
               const SizedBox(height: 8),
               _StayStyleToggle(
                 locale: locale,
-                isSplit: _stayStyle == 'split',
-                onChanged: (split) => setState(() => _stayStyle = split ? 'split' : 'single'),
+                isSplit: state.stayStyle == 'split',
+                onChanged: (split) => notifier.setStayStyle(split ? 'split' : 'single'),
                 landmarks: state.landmarks,
               ),
             ],
@@ -273,10 +264,7 @@ class _StaySearchScreenState extends ConsumerState<StaySearchScreen> {
               child: ElevatedButton(
                 onPressed: state.landmarks.length < 2 || state.isLoading
                     ? null
-                    : () {
-                        notifier.setStayStyle(_stayStyle);
-                        notifier.search();
-                      },
+                    : notifier.search,
                 child: state.isLoading
                     ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                     : Text(l10n.searchButton),

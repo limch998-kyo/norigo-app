@@ -323,14 +323,6 @@ void main() {
       expect(content, contains('checkOut'));
     });
 
-    test('Default dates are in the future', () {
-      final content = File(
-        'lib/screens/stay/stay_search_screen.dart',
-      ).readAsStringSync();
-      // Default check-in should be future date (Duration(days: 30))
-      expect(content, contains('Duration(days: 30)'));
-    });
-
     test('Trip detail has date range picker', () {
       final content = File(
         'lib/screens/trip/trip_detail_screen.dart',

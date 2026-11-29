@@ -1,3 +1,5 @@
+import '../../widgets/norigo_map.dart';
+import '../../utils/stay_dates.dart';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -1657,6 +1659,14 @@ class _AreaCardState extends State<_AreaCard> {
               // Web parity: non-JA locales show Agoda cards plus provider CTAs.
               // JA + Japan keeps the Rakuten hotel-card fallback.
               const Divider(height: 24),
+              if (area.hotelCount case final count?)
+                Text(tr(locale,
+                  ja: '駅から1 km以内のAgoda掲載ホテル：$count軒',
+                  ko: '역 1km 이내 아고다 등록 호텔 $count곳',
+                  en: '$count hotels listed on Agoda within 1 km of the station',
+                  zh: '车站1公里内有$count家Agoda收录的酒店',
+                  fr: '$count hôtels référencés sur Agoda à moins de 1 km de la gare',
+                )),
               if (_shouldShowHotelCards(locale, widget.searchRegion))
                 _HotelSection(
                   stationId: area.station.id,
@@ -1833,7 +1843,8 @@ class _LandmarkDistanceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isWalking = ld.distanceKm <= 1.0;
+    final access = ld.accessInfo;
+    final isWalking = ld.distanceKm <= 1.0 && access == null;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -1924,6 +1935,21 @@ class _LandmarkDistanceTile extends StatelessWidget {
                   localNames: localNames,
                   locale: locale,
                 ),
+              ),
+            if (access != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 20, top: 4),
+                child: Row(children: [
+                  Icon(switch (access.mode) {
+                    'ferry' => Icons.directions_boat,
+                    'taxi' => Icons.local_taxi,
+                    'walk' => Icons.directions_walk,
+                    _ => Icons.directions_bus,
+                  }, size: 16),
+                  const SizedBox(width: 4),
+                  Expanded(child: Text(access.description ??
+                      '${access.estimated ? '≈' : '+'}${access.minutes} min (${access.mode})')),
+                ]),
               ),
           ],
         ],
@@ -2190,7 +2216,7 @@ class _InlineMap extends StatelessWidget {
       }
     }
 
-    return FlutterMap(
+    return NorigoMap(
       options: MapOptions(
         initialCenter: center,
         initialZoom: zoom,
@@ -2199,11 +2225,6 @@ class _InlineMap extends StatelessWidget {
         ),
       ),
       children: [
-        TileLayer(
-          urlTemplate:
-              'https://basemaps.cartocdn.com/rastertiles/voyager_labels_under/{z}/{x}/{y}@2x.png',
-          userAgentPackageName: 'app.norigo',
-        ),
         // Route polylines
         PolylineLayer(polylines: polylines),
         MarkerLayer(
@@ -2463,18 +2484,7 @@ class _HotelSectionState extends State<_HotelSection> {
   Future<void> _loadHotels() async {
     try {
       final api = ApiClient();
-      final checkIn =
-          widget.checkIn ??
-          DateTime.now()
-              .add(const Duration(days: 30))
-              .toIso8601String()
-              .substring(0, 10);
-      final checkOut =
-          widget.checkOut ??
-          DateTime.now()
-              .add(const Duration(days: 33))
-              .toIso8601String()
-              .substring(0, 10);
+      final dates = stayDates(checkIn: widget.checkIn, checkOut: widget.checkOut);
       // Use Rakuten for Japanese users searching Japan regions only
       List<Hotel> hotels;
       if (_usesRakuten && widget.lat != null && widget.lng != null) {
@@ -2486,8 +2496,8 @@ class _HotelSectionState extends State<_HotelSection> {
       } else {
         hotels = await api.getHotels(
           stationId: widget.stationId,
-          checkIn: checkIn,
-          checkOut: checkOut,
+          checkIn: dates.checkIn,
+          checkOut: dates.checkOut,
           locale: widget.locale,
         );
       }

@@ -1,3 +1,4 @@
+import '../../utils/stay_dates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
@@ -91,7 +92,7 @@ class TripScreen extends ConsumerWidget {
           if (latestTrip.checkIn != null && latestTrip.checkOut != null) {
             stayNotifier.setDates(latestTrip.checkIn!, latestTrip.checkOut!);
           } else {
-            final checkIn = DateTime.now().add(const Duration(days: 30));
+            final checkIn = defaultStayCheckIn();
             stayNotifier.setDates(checkIn.toIso8601String().substring(0, 10),
               checkIn.add(const Duration(days: 3)).toIso8601String().substring(0, 10));
           }
@@ -355,7 +356,7 @@ class _TripCard extends ConsumerWidget {
     final now = DateTime.now();
     final initialRange = (trip.checkIn != null && trip.checkOut != null)
         ? DateTimeRange(start: DateTime.parse(trip.checkIn!), end: DateTime.parse(trip.checkOut!))
-        : DateTimeRange(start: now.add(const Duration(days: 30)), end: now.add(const Duration(days: 33)));
+        : DateTimeRange(start: defaultStayCheckIn(now), end: defaultStayCheckIn(now).add(const Duration(days: 3)));
 
     final picked = await showDateRangePicker(
       context: context,
@@ -672,7 +673,7 @@ class _MySpotsSection extends StatelessWidget {
                   for (final l in landmarks) { stayNotifier.addLandmark(l); }
                   final isKorea = landmarks.isNotEmpty && ['seoul', 'busan'].contains(landmarks.first.region);
                   stayNotifier.setBudget(isKorea ? '25000-35000' : '10000-30000');
-                  final checkIn = DateTime.now().add(const Duration(days: 30));
+                  final checkIn = defaultStayCheckIn();
                   stayNotifier.setDates(checkIn.toIso8601String().substring(0, 10),
                     checkIn.add(const Duration(days: 3)).toIso8601String().substring(0, 10));
                   onSwitchTab?.call(1);

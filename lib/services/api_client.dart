@@ -1,3 +1,4 @@
+import '../utils/stay_dates.dart';
 import 'dart:io' show Platform;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -13,8 +14,8 @@ String get _osName => Platform.isIOS ? 'iOS' : Platform.isAndroid ? 'Android' : 
 class ApiClient {
   late final Dio _dio;
 
-  ApiClient() {
-    _dio = Dio(BaseOptions(
+  ApiClient({Dio? dio}) {
+    _dio = dio ?? Dio(BaseOptions(
       baseUrl: AppConstants.apiBaseUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 30),
@@ -22,6 +23,18 @@ class ApiClient {
         'Content-Type': 'application/json',
       },
     ));
+  }
+
+  Future<String> getMobileTileUrl() async {
+    const endpoint = String.fromEnvironment('NORIGO_MAP_CONFIG_URL',
+        defaultValue: '/api/mobile/map-config');
+    final response = await _dio.get<Map<String, dynamic>>(endpoint);
+    final url = response.data?['tileUrl'];
+    if (url is! String || Uri.tryParse(url)?.scheme != 'https' ||
+        !['{z}', '{x}', '{y}'].every(url.contains)) {
+      throw const FormatException('Invalid mobile map configuration');
+    }
+    return url;
   }
 
   // ── Unified Search (stations + landmarks) ──
@@ -103,12 +116,13 @@ class ApiClient {
     required List<Landmark> landmarks,
     required String region,
     String mode = 'centroid',
-    String stayStyle = 'auto',
+    String stayStyle = 'single',
     String? maxBudget,
     String? checkIn,
     String? checkOut,
     String? locale,
   }) async {
+    final dates = stayDates(checkIn: checkIn, checkOut: checkOut);
     final response = await _dio.post(
       AppConstants.stayRecommendEndpoint,
       data: {
@@ -122,8 +136,8 @@ class ApiClient {
         'mode': mode,
         'stayStyle': stayStyle,
         if (maxBudget != null) 'maxBudget': maxBudget,
-        if (checkIn != null) 'checkIn': checkIn,
-        if (checkOut != null) 'checkOut': checkOut,
+        'checkIn': dates.checkIn,
+        'checkOut': dates.checkOut,
         if (locale != null) 'locale': locale,
       },
     );
@@ -141,12 +155,13 @@ class ApiClient {
     double? lat,
     double? lng,
   }) async {
+    final dates = stayDates(checkIn: checkIn, checkOut: checkOut);
     final response = await _dio.post(
       AppConstants.stayHotelsEndpoint,
       data: {
         'stationId': stationId,
-        if (checkIn != null) 'checkIn': checkIn,
-        if (checkOut != null) 'checkOut': checkOut,
+        'checkIn': dates.checkIn,
+        'checkOut': dates.checkOut,
         if (locale != null) 'locale': locale,
         if (provider != null) 'provider': provider,
         if (lat != null) 'stationLat': lat,
@@ -315,7 +330,7 @@ class ApiClient {
         },
       );
       final data = response.data;
-      final List list = data is List ? data : (data is Map ? data['results'] as List? ?? [] : []);
+      final List list = data is List ? data : (data is Map ? (data['items'] ?? data['results']) as List? ?? [] : []);
       return list.map((e) {
         final json = e as Map<String, dynamic>;
         return Landmark(

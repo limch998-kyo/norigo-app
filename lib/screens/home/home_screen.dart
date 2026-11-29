@@ -1,3 +1,4 @@
+import '../../utils/stay_dates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -305,7 +306,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     notifier.addLandmark(l);
                   }
                   notifier.setBudget('10000-30000');
-                  final checkIn = DateTime.now().add(const Duration(days: 30));
+                  final checkIn = defaultStayCheckIn();
                   final checkOut = checkIn.add(const Duration(days: 3));
                   notifier.setDates(
                     checkIn.toIso8601String().substring(0, 10),
@@ -342,7 +343,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     notifier.addLandmark(l);
                   }
                   notifier.setBudget('25000-35000');
-                  final checkIn = DateTime.now().add(const Duration(days: 30));
+                  final checkIn = defaultStayCheckIn();
                   final checkOut = checkIn.add(const Duration(days: 3));
                   notifier.setDates(
                     checkIn.toIso8601String().substring(0, 10),

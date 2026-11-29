@@ -1,3 +1,5 @@
+import '../../widgets/norigo_map.dart';
+import '../../utils/stay_dates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -35,17 +37,12 @@ class SpotDetailScreen extends ConsumerWidget {
             // Map
             SizedBox(
               height: 200,
-              child: FlutterMap(
+              child: NorigoMap(
                 options: MapOptions(
                   initialCenter: LatLng(landmark.lat, landmark.lng),
                   initialZoom: 15,
                 ),
                 children: [
-                  TileLayer(
-                    urlTemplate:
-                        'https://basemaps.cartocdn.com/rastertiles/voyager_labels_under/{z}/{x}/{y}@2x.png',
-                    userAgentPackageName: 'app.norigo',
-                  ),
                   MarkerLayer(
                     markers: [
                       Marker(
@@ -333,10 +330,10 @@ class SpotDetailScreen extends ConsumerWidget {
                           staySearchProvider.notifier,
                         );
                         final checkIn = _dateKey(
-                          DateTime.now().add(const Duration(days: 30)),
+                          defaultStayCheckIn(),
                         );
                         final checkOut = _dateKey(
-                          DateTime.now().add(const Duration(days: 33)),
+                          defaultStayCheckIn().add(const Duration(days: 3)),
                         );
                         stayNotifier.reset();
                         stayNotifier.setRegion(landmark.region);

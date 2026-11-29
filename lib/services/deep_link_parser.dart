@@ -147,6 +147,10 @@ DeepLinkTarget? parseNorigoUri(Uri uri) {
       );
 
     case 'result':
+      // The web restores the meeting panel, including step-free access and time.
+      if (const {'mg', 'gate', 'bf', 't', 'date'}.any(q.containsKey)) {
+        return DeepLinkTarget.external(uri);
+      }
       // /result?p=id1,id2&m=..&r=..&c=..&b=..&o=opt1,opt2
       return DeepLinkTarget._(
         kind: DeepLinkKind.meetup,

@@ -1,3 +1,4 @@
+import '../utils/stay_dates.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/landmark.dart';
@@ -33,7 +34,7 @@ class StaySearchState {
     this.isLoading = false,
     this.error,
     this.showSplit = false,
-    this.stayStyle = 'auto',
+    this.stayStyle = 'single',
     this.savedSearchId,
   });
 
@@ -84,7 +85,12 @@ class StaySearchNotifier extends StateNotifier<StaySearchState> {
   /// and restore previously saved slots for the new region.
   final Map<String, List<Landmark?>> _regionSlots = {};
 
-  StaySearchNotifier(this._ref) : super(const StaySearchState());
+  StaySearchNotifier(this._ref) : super(_initialState());
+
+  static StaySearchState _initialState() {
+    final dates = stayDates();
+    return StaySearchState(checkIn: dates.checkIn, checkOut: dates.checkOut);
+  }
 
   void setLandmark(int index, Landmark landmark) {
     // Prevent duplicates (allow replacing same slot)
@@ -192,7 +198,8 @@ class StaySearchNotifier extends StateNotifier<StaySearchState> {
   }
 
   void setDates(String? checkIn, String? checkOut) {
-    state = state.copyWith(checkIn: checkIn, checkOut: checkOut);
+    final dates = stayDates(checkIn: checkIn, checkOut: checkOut);
+    state = state.copyWith(checkIn: dates.checkIn, checkOut: dates.checkOut);
   }
 
   void toggleSplit() {
@@ -356,7 +363,7 @@ class StaySearchNotifier extends StateNotifier<StaySearchState> {
   /// Full reset (clear everything)
   void reset() {
     _regionSlots.clear();
-    state = const StaySearchState();
+    state = _initialState();
   }
 }
 

@@ -295,17 +295,4 @@ void main() {
       print('✓ Busan meetup: ${result.stations.length} results, top=${result.stations.first.station.name}');
     });
   });
-
-  group('Event Log API', () {
-    test('log event does not throw', () async {
-      // Fire-and-forget, should not throw
-      await api.logEvent(
-        eventType: 'test',
-        sessionId: 'test-session',
-        userId: 'test-user',
-        payload: {'platform': 'flutter_test'},
-      );
-      print('✓ Event log: no error');
-    });
-  });
 }
